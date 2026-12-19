@@ -1,0 +1,11 @@
+Package: com.futur3sn0w.ccaster
+Icon: https://futur3sn0w.github.io/repo/icons/com.futur3sn0w.ccaster.png
+SileoDepiction: https://futur3sn0w.github.io/repo/depictions/com.futur3sn0w.ccaster.json
+Name: CCAster (iOS 12 Port)
+Version: 0.2.2-ios12
+Architecture: iphoneos-arm
+Description: Experimental rootful port of CCAster for iOS 12.5.7 (Freya / Tweak Injector, arm64).
+Maintainer: futur3sn0w
+Author: futur3sn0w
+Section: Tweaks
+Depends: firmware (>= 12.0), firmware (<< 13.0), mobilesubstrate | com.ex.substitute | ellekit, preferenceloader
