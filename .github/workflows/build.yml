@@ -1,0 +1,50 @@
+name: Build CCAster (iOS 12 Rootful)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install dependencies (ldid, dpkg)
+        run: |
+          brew install ldid dpkg
+
+      - name: Install Theos & iPhoneOS 14.5 SDK
+        run: |
+          THEOS_DIR="$GITHUB_WORKSPACE/theos"
+          git clone --recursive https://github.com/theos/theos.git "$THEOS_DIR"
+          mkdir -p "$THEOS_DIR/sdks"
+          curl -fsSL https://github.com/theos/sdks/archive/refs/heads/master.tar.gz -o sdks.tar.gz
+          tar -xzf sdks.tar.gz
+          cp -r sdks-master/iPhoneOS14.5.sdk "$THEOS_DIR/sdks/"
+          rm -rf sdks.tar.gz sdks-master
+
+      - name: Build .deb package (rootful arm64)
+        env:
+          THEOS: ${{ github.workspace }}/theos
+        run: |
+          if [ -f Makefile ]; then
+            make clean package FINALPACKAGE=1
+          elif [ -f CCAster-main/Makefile ]; then
+            cd CCAster-main && make clean package FINALPACKAGE=1
+          else
+            echo "Makefile not found!" && exit 1
+          fi
+
+      - name: Upload .deb artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CCAster-iOS12-deb
+          path: "**/packages/*.deb"
